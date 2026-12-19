@@ -64,7 +64,11 @@ export async function POST(req: Request) {
     for (const axis of ['x', 'y', 'z'] as Axis[]) {
       const quiet = gen.filter((g) => g.axis === axis && g.tHours < BASELINE_HOURS);
       if (quiet.length < 8) continue;
-      const b = buildBaseline(axis, quiet.map((g) => ({ ...g.f })) as any, quiet.map((g) => g.f.peaks));
+      const b = buildBaseline(
+        axis,
+        quiet.map((g) => ({ rms: g.f.rms, peak: g.f.peak, dom_freq: g.f.domFreq, crest: g.f.crest, kurtosis: g.f.kurtosis })) as any,
+        quiet.map((g) => g.f.peaks),
+      );
       baselines[axis] = b;
       await q(
         `insert into baselines (structure_id, axis, learned_at, n_windows, mean_rms, std_rms, p99_rms, mean_peak,
