@@ -54,7 +54,7 @@ export function evaluate(b: Baseline, f: Features): Verdict {
   const zRms = (f.rms - b.mean_rms) / sigmaR;
 
   if (f.rms > 0 && ratio > 1.3) {
-    const w = clamp(Math.max((ratio - 1.3) / 1.4, (zRms - 2) / 5));
+    const w = clamp(Math.max((ratio - 1.3) / 1.4, (zRms - 8) / 12));
     if (w > 0.12) {
       rules.push({
         code: 'rms_rise',
@@ -82,18 +82,21 @@ export function evaluate(b: Baseline, f: Features): Verdict {
     }
   }
 
-  const baseMax = Math.max(...b.peaks.map((p) => p.a), b.p99_peak * 0.05, 1e-6);
+  const globalMax = Math.max(...b.peaks.map((p) => p.a), b.p99_peak * 0.05, 1e-6);
   for (const p of f.peaks) {
     const known = b.peaks.some((bp) => Math.abs(bp.f - p.f) <= 0.6);
-    if (!known && p.a > baseMax * 1.5) {
-      const w = clamp((p.a / baseMax - 1.5) / 2.2);
+    // compare against what the baseline had at this frequency, not its loudest peak
+    const near = b.peaks.filter((bp) => Math.abs(bp.f - p.f) <= 1.5);
+    const ref = near.length ? Math.max(...near.map((bp) => bp.a)) : globalMax * 0.12;
+    if (!known && p.a > ref * 1.8) {
+      const w = clamp((p.a / ref - 1.8) / 2.2);
       if (w > 0.12) {
         rules.push({
           code: 'new_peak',
           weight: w,
           severity: w >= 0.6 ? 'alert' : 'watch',
           title: `New vibration peak at ${p.f.toFixed(2)} Hz`,
-          explanation: `A spectral peak appeared at ${p.f.toFixed(2)} Hz that was not present during the quiet period, and it is ${(p.a / baseMax).toFixed(1)}x stronger than anything at that frequency before. Something new is resonating: a loose component, a failing bearing, a panel that started to rattle.`,
+          explanation: `A spectral peak appeared at ${p.f.toFixed(2)} Hz that was not present during the quiet period, and it is ${(p.a / ref).toFixed(1)}x stronger than anything at that frequency before. Something new is resonating: a loose component, a failing bearing, a panel that started to rattle.`,
         });
       }
       break;

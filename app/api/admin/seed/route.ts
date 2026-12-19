@@ -98,14 +98,14 @@ export async function POST(req: Request) {
         const v = evaluate(b, g.f);
         updates.push([demo.id, ts, axis, v.score, v.state]);
         if (v.score > worstScore) { worstScore = v.score; worstState = v.state; }
-        for (const r of v.rules) if (r.weight >= 0.4) rules.push({ axis, ...r });
+        for (const r of v.rules) if (r.weight >= 0.5) rules.push({ axis, ...r });
       }
       score = worstScore;
       const next = advanceState(state, worstState, up, down);
       state = next.state; up = next.up; down = next.down;
       for (const r of rules) {
         const key = `${r.code}:${r.axis}`;
-        if (lastEventAt[key] && Date.parse(ts) - lastEventAt[key] < 20 * 60 * 1000) continue;
+        if (lastEventAt[key] && Date.parse(ts) - lastEventAt[key] < 3 * 3600 * 1000) continue;
         lastEventAt[key] = Date.parse(ts);
         await q(`insert into events (structure_id, ts, type, severity, axis, title, explanation, features)
                  values ($1,$2,$3,$4,$5,$6,$7,$8)`,

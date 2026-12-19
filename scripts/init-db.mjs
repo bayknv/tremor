@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { Client } from 'pg';
+import pg from 'pg';
+const { Client } = pg;
 
 const url = process.env.DATABASE_URL;
 if (!url) { console.error('DATABASE_URL is not set'); process.exit(1); }

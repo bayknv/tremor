@@ -118,9 +118,9 @@ export async function ingestWindow(opts: {
   const created: { type: string; title: string; severity: string }[] = [];
   for (const { axis, verdict } of fired) {
     for (const rule of verdict.rules) {
-      if (rule.weight < 0.35) continue;
+      if (rule.weight < 0.5) continue;
       const recent = await one<any>(
-        `select id from events where structure_id = $1 and type = $2 and axis = $3 and ts > now() - interval '20 minutes'`,
+        `select id from events where structure_id = $1 and type = $2 and axis = $3 and ts > now() - interval '3 hours'`,
         [structure.id, rule.code, axis],
       );
       if (recent) continue;

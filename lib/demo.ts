@@ -92,19 +92,19 @@ export function demoWindow(key: DemoKey, tHours: number, index: number): DemoWin
     const prog = tHours >= 47 ? Math.min(1, (tHours - 47) / 0.7) : 0;
     baseF = 4.62 * thermal * (1 - 0.152 * prog);
     baseRms = 0.00212 * (1 + 1.75 * prog) * (1 + 0.1 * diurnal);
-    if (prog === 0 && tHours > 8 && rng() < 0.05) burst = 2.3;
+    if (prog === 0 && tHours > 12 && rng() < 0.03) burst = 1.35;
     if (prog > 0.35) extra = [{ f: 6.35, a: 0.00028 * prog }];
   } else if (key === 'b-02-block-c-stair') {
     baseF = 7.88 * thermal;
     baseRms = 0.00138 * (1 + 0.08 * diurnal);
-    if (Math.abs(tHours - 6) < 0.09) impactPeak = 0.42;
-    if (tHours > 9 && rng() < 0.04) burst = 1.9;
+    if (Math.abs(tHours - 20) < 0.09) impactPeak = 0.42;
+    if (tHours > 14 && rng() < 0.03) burst = 1.3;
   } else {
     baseF = 12.42 * thermal;
     baseRms = 0.00318 * (1 + 0.06 * diurnal);
     if (tHours > 41) {
       const g = Math.min(1, (tHours - 41) / 5);
-      extra = [{ f: 18.62, a: 0.00105 * g }];
+      extra = [{ f: 18.62, a: 0.00082 * g }];
     }
   }
 
