@@ -67,7 +67,9 @@ export default async function StructurePage({
   const zRow = byAxis['z'];
   const zBase = baselines['z'];
   const rmsRatio = zRow && zBase && zBase.mean_rms > 0 ? Number(zRow.rms) / zBase.mean_rms : null;
-  const freqDelta = zRow && zBase && zBase.med_freq > 0 ? (Number(zRow.dom_freq) - zBase.med_freq) / zBase.med_freq : null;
+  const freqDelta = zRow && zBase && Number(zBase.med_freq) > 0
+    ? (Number(zRow.dom_freq) - Number(zBase.med_freq)) / Number(zBase.med_freq)
+    : null;
 
   const chartPoints = windows.map((w) => ({ ts: w.ts, rms: Number(w.rms), state: w.state }));
   const axisBase = baselines[axis];
@@ -136,7 +138,13 @@ export default async function StructurePage({
             {zRow ? Number(zRow.dom_freq).toFixed(2) : '—'}
             <span className="u">Hz</span>
           </div>
-          <div className="tiny muted">{freqDelta !== null ? `${(freqDelta * 100).toFixed(1)}% vs baseline` : 'no baseline yet'}</div>
+          <div className="tiny muted">
+            {freqDelta !== null
+              ? `${(freqDelta * 100).toFixed(1)}% vs baseline`
+              : hasBaseline
+                ? 'baseline frequency not stable enough to compare'
+                : 'no baseline yet'}
+          </div>
         </div>
       </div>
 
